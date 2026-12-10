@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Livro Realista</title>
+  <!-- Importação da biblioteca StPageFlip via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #1e272e;
+      font-family: 'Georgia', serif;
+    }
+
+    .page {
+      background-color: #fdfaf3;
+      color: #2f3640;
+      border: 1px solid #dcdde1;
+      padding: 30px;
+      box-sizing: border-box;
+      /* Sombra interna subtil para simular a lombada do livro */
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
+    }
+
+    .page-cover {
+      background-color: #8c2d19;
+      color: #f5f6fa;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 2px solid #5e1d10;
+    }
+
+    h1, h2 { margin-top: 0; }
+    p { line-height: 1.6; text-align: justify; }
+  </style>
+</head>
+<body>
+
+  <!-- Contentor do Livro -->
+  <div id="book">
+    <!-- Capa (data-density="hard" torna a capa rígida como num livro real) -->
+    <div class="page page-cover" data-density="hard">
+      <h1>O Livro Interativo</h1>
+      <p>Arraste qualquer canto com o rato para dobrar a folha.</p>
+    </div>
+
+    <!-- Páginas Flexíveis -->
+    <div class="page">
+      <h2>Capítulo I</h2>
+      <p>Repare como a folha se dobra e projeta sombra sobre a página seguinte à medida que move o rato.</p>
+    </div>
+
+    <div class="page">
+      <h2>Capítulo II</h2>
+      <p>Pode segurar no canto superior ou inferior direito e puxar lentamente para controlar a curvatura do papel.</p>
+    </div>
+
+    <div class="page">
+      <h2>Capítulo III</h2>
+      <p>Este efeito utiliza renderização em Canvas para calcular a física da dobra em tempo real.</p>
+    </div>
+
+    <div class="page">
+      <h2>Capítulo IV</h2>
+      <p>Funciona também em ecrãs táteis (telemóveis e tablets) ao deslizar o dedo.</p>
+    </div>
+
+    <!-- Contracapa Rígida -->
+    <div class="page page-cover" data-density="hard">
+      <h2>Fim</h2>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const pageFlip = new St.PageFlip(document.getElementById('book'), {
+        width: 400,              // Largura de cada página
+        height: 550,             // Altura de cada página
+        showCover: true,         // Mostra a capa fechada no início
+        maxShadowOpacity: 0.5,   // Intensidade da sombra na dobra (0 a 1)
+        mobileScrollSupport: false,
+        useMouseEvents: true,    // Permite arrastar com o rato
+        flippingTime: 1000       // Velocidade da animação (ms)
+      });
+
+      // Carrega todas as divs com a classe .page
+      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+      // Som ao virar a página
+      const somPagina = new Audio('virar-pagina.mp3');
+      pageFlip.on('flip', (e) => {
+        somPagina.currentTime = 0;
+        // play() devolve uma promessa: sem o ficheiro ou com o som
+        // bloqueado pelo browser, a promessa falha e o erro fica visível.
+        somPagina.play().catch((erro) => {
+          console.warn('Não foi possível tocar virar-pagina.mp3:', erro.message);
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

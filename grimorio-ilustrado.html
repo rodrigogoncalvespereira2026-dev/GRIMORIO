@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Grimório Ilustrado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #261810 0%, #090604 100%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #grimorio {
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.95);
+    }
+
+    /* ================= PÁGINAS DE PERGAMINHO ================= */
+    .page {
+      background-color: #e6d5b8;
+      color: #2b1b12;
+      font-family: 'Cormorant Garamond', serif;
+      padding: 28px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        inset 0 0 50px rgba(92, 60, 28, 0.55),
+        inset 0 0 15px rgba(43, 27, 18, 0.4);
+      border: 1px solid #8c6d46;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.25;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Moldura dupla com desenhos nas páginas */
+    .page-border {
+      border: 1.5px solid rgba(92, 42, 22, 0.65);
+      outline: 1px solid rgba(92, 42, 22, 0.35);
+      outline-offset: -5px;
+      height: 100%;
+      padding: 32px 26px;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Desenhos ornamentais nos cantos das páginas */
+    .ink-corner {
+      position: absolute;
+      width: 65px;
+      height: 65px;
+      stroke: #4a1c11;
+      fill: none;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .ink-tl { top: 4px; left: 4px; }
+    .ink-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .ink-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .ink-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+    /* ================= CAPA DE COURO GROSSO ================= */
+    .page-cover {
+      background: radial-gradient(circle at 40% 40%, #3d1c11 0%, #210d07 70%, #120603 100%);
+      color: #e5c158;
+      padding: 0;
+      border: 4px solid #1a0904;
+      border-right: 6px solid #2b1109;
+      border-bottom: 6px solid #140602;
+      box-shadow: 
+        inset 0 0 45px rgba(0, 0, 0, 0.95),
+        inset 2px 2px 6px rgba(255, 190, 130, 0.15),
+        inset -4px -4px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .page-cover::before {
+      opacity: 0.45;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='leather'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.35' numOctaves='4' seed='5'/%3E%3CfeDiffuseLighting lighting-color='%23ffffff' surfaceScale='1.5'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23leather)'/%3E%3C/svg%3E");
+    }
+
+    .spine-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 22px;
+      width: 8px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(255,200,150,0.12) 50%, rgba(0,0,0,0.85) 100%);
+      box-shadow: 4px 0 8px rgba(0,0,0,0.6);
+      z-index: 2;
+    }
+
+    /* Vinco do lado direito, para as folhas que abrem para a esquerda */
+    .spine-crease.crease-right {
+      left: auto;
+      right: 22px;
+      transform: scaleX(-1);
+    }
+
+    /* Cantoneiras de Metal Dourado */
+    .brass-corner {
+      position: absolute;
+      width: 85px;
+      height: 85px;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(2px 4px 5px rgba(0, 0, 0, 0.85));
+    }
+
+    .corner-tl { top: -2px; left: -2px; }
+    .corner-tr { top: -2px; right: -2px; transform: scaleX(-1); }
+    .corner-bl { bottom: -2px; left: -2px; transform: scaleY(-1); }
+    .corner-br { bottom: -2px; right: -2px; transform: scale(-1, -1); }
+
+    /* Moldura central com bordas desenhadas a ouro na capa */
+    .cover-content {
+      position: relative;
+      z-index: 3;
+      margin: 28px 28px 28px 42px;
+      height: calc(100% - 56px);
+      border: 2px solid rgba(212, 175, 55, 0.7);
+      outline: 1px dashed rgba(212, 175, 55, 0.45);
+      outline-offset: -7px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 22px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    /* Desenhos gravados a ouro dentro da moldura da capa */
+    .gold-filigree {
+      position: absolute;
+      width: 55px;
+      height: 55px;
+      stroke: #d4af37;
+      fill: none;
+      opacity: 0.75;
+    }
+
+    /* Costas da capa: lado interior do couro, com placa ex libris */
+    .page-inside {
+      background: radial-gradient(circle at 45% 45%, #2a120a 0%, #170a05 70%, #0b0503 100%);
+      color: #c9a35c;
+    }
+
+    .page-inside .exlibris {
+      position: relative;
+      z-index: 3;
+      margin: 40px;
+      height: calc(100% - 80px);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow:
+        inset 0 0 30px rgba(0, 0, 0, 0.85),
+        0 0 0 4px rgba(20, 8, 4, 0.7),
+        0 0 0 5px rgba(212, 175, 55, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .page-inside .exlibris .plate-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 15px;
+      letter-spacing: 6px;
+      color: #e5c158;
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 25px;
+      letter-spacing: 2px;
+      color: #f0cf65;
+      text-shadow: 0 2px 3px #000, 0 0 12px rgba(212, 175, 55, 0.4);
+      margin: 0;
+    }
+
+    h2 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 19px;
+      color: #5c1916;
+      border-bottom: 1px solid rgba(92, 25, 22, 0.35);
+      padding-bottom: 6px;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    p {
+      font-size: 17.5px;
+      line-height: 1.55;
+      text-align: justify;
+      margin: 10px 0;
+    }
+
+    .dropcap::first-letter {
+      font-family: 'Cinzel Decorative', cursive;
+      float: left;
+      font-size: 50px;
+      line-height: 0.8;
+      padding-right: 10px;
+      padding-top: 4px;
+      color: #7a1c1c;
+    }
+
+    .sigil {
+      width: 135px;
+      height: 135px;
+      margin: 8px auto;
+      stroke: #5c1916;
+      fill: none;
+    }
+
+    .cover-sigil {
+      width: 130px;
+      height: 130px;
+      stroke: #e5c158;
+      fill: none;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.9));
+    }
+
+    .page-number {
+      text-align: center;
+      font-style: italic;
+      font-size: 14px;
+      color: #6e4f32;
+    }
+
+    .hint {
+      color: #a89078;
+      font-family: 'Cormorant Garamond', serif;
+      margin-top: 18px;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    /* A biblioteca coloca cada folha em posição absoluta dentro do livro.
+       A regra .page com position: relative ganha à da biblioteca: as folhas
+       ficam no fluxo do documento e aparecem por baixo do livro. */
+    .stf__item {
+      position: absolute;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SÍMBOLOS SVG REUTILIZÁVEIS.
+       Sem display: none, senão o gradiente dourado não pinta. -->
+  <svg style="position: absolute; width: 0; height: 0; overflow: hidden;">
+    <defs>
+      <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff0a8"/>
+        <stop offset="25%" stop-color="#d4af37"/>
+        <stop offset="60%" stop-color="#99731e"/>
+        <stop offset="85%" stop-color="#e8c658"/>
+        <stop offset="100%" stop-color="#5e4309"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Cantoneira de Metal da Capa -->
+    <symbol id="metal-corner" viewBox="0 0 100 100">
+      <path d="M 0,0 L 95,0 C 80,15 70,12 58,24 C 45,37 48,48 35,60 C 22,72 15,80 0,95 Z" 
+            fill="url(#goldMetal)" stroke="#3d2904" stroke-width="2"/>
+      <path d="M 8,8 L 72,8 C 60,18 52,18 42,28 C 32,38 32,46 22,56 C 14,64 10,68 8,72 Z" 
+            fill="none" stroke="#4a3205" stroke-width="1.5"/>
+      <circle cx="28" cy="28" r="9" fill="none" stroke="#4a3205" stroke-width="1.5"/>
+      <circle cx="28" cy="28" r="3" fill="#fff3b8" stroke="#3d2904" stroke-width="1"/>
+      <circle cx="10" cy="10" r="3.5" fill="#fff3b8" stroke="#3d2904" stroke-width="1"/>
+      <circle cx="80" cy="7" r="2.5" fill="#fff3b8" stroke="#3d2904" stroke-width="1"/>
+      <circle cx="7" cy="80" r="2.5" fill="#fff3b8" stroke="#3d2904" stroke-width="1"/>
+    </symbol>
+
+    <!-- Desenho Ornamental (Vinhas, Folhas e Estrelas) para as Bordas das Páginas -->
+    <symbol id="drawn-border" viewBox="0 0 100 100">
+      <!-- Ramos curvos entrelaçados -->
+      <path d="M 5,95 C 5,55 15,35 35,20 C 50,8 70,5 95,5" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M 12,85 C 15,50 28,28 85,12" stroke-width="1" stroke-dasharray="2 2"/>
+      <!-- Espirais e folhas desenhadas a tinta -->
+      <path d="M 22,55 C 12,50 10,38 20,35 C 28,33 30,45 22,47" stroke-width="1.3"/>
+      <path d="M 55,22 C 50,12 38,10 35,20 C 33,28 45,30 47,22" stroke-width="1.3"/>
+      <!-- Folhas pequenas ao longo da borda -->
+      <path d="M 10,72 Q 2,65 10,58 Q 16,65 10,72 Z" fill="#4a1c11" stroke="none"/>
+      <path d="M 72,10 Q 65,2 58,10 Q 65,16 72,10 Z" fill="#4a1c11" stroke="none"/>
+      <!-- Estrela mística no canto -->
+      <path d="M 22,22 L 24,16 L 26,22 L 32,24 L 26,26 L 24,32 L 22,26 L 16,24 Z" fill="#7a1c1c" stroke="none"/>
+    </symbol>
+  </svg>
+
+  <div id="grimorio">
+    <!-- CAPA DE COURO GROSSO -->
+    <div class="page page-cover" data-density="hard">
+      <div class="spine-crease"></div>
+      <svg class="brass-corner corner-tl"><use href="#metal-corner"/></svg>
+      <svg class="brass-corner corner-tr"><use href="#metal-corner"/></svg>
+      <svg class="brass-corner corner-bl"><use href="#metal-corner"/></svg>
+      <svg class="brass-corner corner-br"><use href="#metal-corner"/></svg>
+
+      <div class="cover-content">
+        <!-- Bordas desenhadas a ouro no interior da capa -->
+        <svg class="gold-filigree ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="gold-filigree ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="gold-filigree ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="gold-filigree ink-br"><use href="#drawn-border"/></svg>
+
+        <span style="font-size: 11px; letter-spacing: 5px; opacity: 0.85;">LIBER TENEBRARUM</span>
+        <h1>Grimório Arcano</h1>
+        
+        <svg class="cover-sigil" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" stroke-width="1.8"/>
+          <circle cx="50" cy="50" r="38" stroke-width="0.8" stroke-dasharray="3 2"/>
+          <polygon points="50,8 62,38 94,38 68,57 78,88 50,69 22,88 32,57 6,38 38,38" stroke-width="1.4"/>
+          <circle cx="50" cy="50" r="12" stroke-width="1"/>
+        </svg>
+        
+        <span style="font-size: 13px; font-style: italic; opacity: 0.9;">"Veritas in Umbra"</span>
+      </div>
+    </div>
+
+    <!-- COSTAS DA CAPA (interior) -->
+    <div class="page page-cover page-inside" data-density="hard">
+      <div class="spine-crease crease-right"></div>
+      <div class="exlibris">
+        <span class="plate-title">EX LIBRIS</span>
+        <svg class="cover-sigil" viewBox="0 0 100 100" style="width: 90px; height: 90px;">
+          <circle cx="50" cy="50" r="42" stroke-width="1"/>
+          <circle cx="50" cy="50" r="34" stroke-width="0.8" stroke-dasharray="3 2"/>
+          <path d="M50 22 L50 78 M22 50 L78 50" stroke-width="0.8"/>
+        </svg>
+        <span style="font-size: 13px; font-style: italic; letter-spacing: 1px; opacity: 0.85;">Pertence a quem guarda os segredos.</span>
+      </div>
+    </div>
+
+    <!-- PÁGINA 1 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>I. O Despertar</h2>
+          <p class="dropcap">Nas profundezas do silêncio, antes que as primeiras estrelas fossem acesas no firmamento, existia apenas o éter primordial. Aquele que ousa abrir estas páginas deve manter a mente firme.</p>
+          <p>As palavras aqui inscritas não são meras tintas sobre pergaminho; são ecos de vontades antigas.</p>
+        </div>
+        <div class="page-number">— I —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 2 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>II. Selo da Proteção</h2>
+          <p>Trace este símbolo com cinzas de carvalho antes de iniciar qualquer invocação:</p>
+          <svg class="sigil" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="44" stroke-width="1.5"/>
+            <polygon points="50,10 85,72 15,72" stroke-width="1.2"/>
+            <polygon points="50,90 85,28 15,28" stroke-width="1.2"/>
+            <circle cx="50" cy="50" r="14" stroke-width="1"/>
+          </svg>
+          <p style="font-style: italic; text-align: center; font-size: 16px;">"Lux in tenebris lucet."</p>
+        </div>
+        <div class="page-number">— II —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 3 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>III. Elixires &amp; Ervas</h2>
+          <p class="dropcap">Colhida sob a lua minguante, a raiz de mandrágora deve ser macerada em água da chuva recolhida em recipiente de prata.</p>
+          <p>Adicione três gotas de orvalho da aurora para estabilizar a essência. Nunca permita que a luz direta do sol toque o frasco antes do solstício.</p>
+        </div>
+        <div class="page-number">— III —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 4 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>IV. A Visão Etérea</h2>
+          <p class="dropcap">Quando o véu entre os mundos se torna ténue, o espelho de obsidiana revela aquilo que os olhos mortais ignoram.</p>
+          <p>Acenda uma única vela de cera de abelha à esquerda do espelho e fixe o olhar no centro escuro sem pestanejar.</p>
+        </div>
+        <div class="page-number">— IV —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 5 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>V. O Círculo de Sal</h2>
+          <p class="dropcap">Antes de qualquer rito, trace um círculo de sal grosso no chão e feche-o com a ponta do dedo indicador. O sal guarda a memória do mar antigo e recusa a passagem ao que não tem nome.</p>
+          <svg class="sigil" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke-width="1.4"/>
+            <circle cx="50" cy="50" r="34" stroke-width="2" stroke-dasharray="1 6"/>
+            <circle cx="50" cy="50" r="40" stroke-width="2" stroke-dasharray="1 9"/>
+          </svg>
+          <p>Nunca apague o círculo com a mão nua. Deixe que o vento o desfaça ao amanhecer.</p>
+        </div>
+        <div class="page-number">— V —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 6 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>VI. As Runas do Oriente</h2>
+          <p class="dropcap">Gravadas em osso de corvo, as runas respondem apenas a quem já perdeu algo importante. Misture-as num saco de linho e tire três, uma a uma, sem falar.</p>
+          <p>A primeira fala do passado, a segunda do que pesa e a terceira do que ainda pode ser mudado.</p>
+        </div>
+        <div class="page-number">— VI —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 7 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>VII. A Chama Fria</h2>
+          <p class="dropcap">Uma vela acesa em água salgada arde com chama azul e não aquece. Use-a para ler os nomes que o fumo desenha no ar.</p>
+          <p>Se a chama se apagar sozinha, feche o livro e não volte a abri-lo nessa noite.</p>
+        </div>
+        <div class="page-number">— VII —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 8 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>VIII. O Espelho Partido</h2>
+          <p class="dropcap">O espelho partido mostra o que ficou por dizer. Junte os cacos sobre um pano negro e olhe apenas para a frincha entre eles.</p>
+          <p>Não tente reconstruir a imagem inteira: o que se vê nas fissuras é a única verdade.</p>
+        </div>
+        <div class="page-number">— VIII —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 9 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>IX. O Pacto do Silêncio</h2>
+          <p class="dropcap">Quem pronuncia o nome verdadeiro de uma coisa fica ligado a ela até que outra pessoa o diga.</p>
+          <p>Por isso este capítulo não tem nome. Guarde-o de memória e queime a página quando terminar de ler.</p>
+        </div>
+        <div class="page-number">— IX —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 10 -->
+    <div class="page">
+      <div class="page-border">
+        <svg class="ink-corner ink-tl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-tr"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-bl"><use href="#drawn-border"/></svg>
+        <svg class="ink-corner ink-br"><use href="#drawn-border"/></svg>
+        <div>
+          <h2>X. A Última Página</h2>
+          <p class="dropcap">Não há última página. Há apenas leitores que fecham o tomo antes do fim.</p>
+          <p>Se chegou até aqui, o grimório já o conhece melhor do que o próprio autor.</p>
+        </div>
+        <div class="page-number">— X —</div>
+      </div>
+    </div>
+
+    <!-- COSTAS DA CONTRACAPA (interior) -->
+    <div class="page page-cover page-inside" data-density="hard">
+      <div class="spine-crease"></div>
+      <div class="exlibris">
+        <svg class="cover-sigil" viewBox="0 0 100 100" style="width: 70px; height: 70px;">
+          <circle cx="50" cy="50" r="40" stroke-width="1"/>
+          <path d="M50 12 L50 88 M12 50 L88 50" stroke-width="0.8"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- CONTRACAPA DE COURO -->
+    <div class="page page-cover" data-density="hard">
+      <div class="spine-crease"></div>
+      <svg class="brass-corner corner-tl"><use href="#metal-corner"/></svg>
+      <svg class="brass-corner corner-tr"><use href="#metal-corner"/></svg>
+      <svg class="brass-corner corner-bl"><use href="#metal-corner"/></svg>
+      <svg class="brass-corner corner-br"><use href="#metal-corner"/></svg>
+
+      <div class="cover-content" style="justify-content: center; gap: 25px;">
+        <svg class="cover-sigil" viewBox="0 0 100 100" style="width: 90px; height: 90px;">
+          <circle cx="50" cy="50" r="40" stroke-width="1.5"/>
+          <path d="M50 10 L50 90 M10 50 L90 50" stroke-width="1"/>
+          <circle cx="50" cy="50" r="18" stroke-width="0.8"/>
+        </svg>
+        <span style="font-size: 13px; font-style: italic; opacity: 0.9;">Feche o tomo ao terminar.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">Arraste os cantos das páginas para folhear o grimório</div>
+
+  <script>
+    // Sintetizador de som de papel a virar (Web Audio API - sem ficheiros externos)
+    // Um único AudioContext é reutilizado. Criar um novo a cada página
+    // esgota o limite do browser (cerca de 6) e o som deixa de tocar.
+    let audioCtx = null;
+
+    function tocarSomPergaminho() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      if (!audioCtx) audioCtx = new AudioContext();
+      const ctx = audioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.35); // 350ms de duração
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // Gera ruído branco suave
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      // Filtro passa-banda para soar a papel grosso/pergaminho
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(800, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.35);
+      filter.Q.value = 1.2;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const pageFlip = new St.PageFlip(document.getElementById('grimorio'), {
+        width: 390,
+        height: 530,
+        showCover: true,
+        maxShadowOpacity: 0.8,
+        drawShadow: true,
+        flippingTime: 1150,
+        usePortrait: false,     // Mantém o livro aberto em duas páginas
+        startZIndex: 0,
+        autoSize: true
+      });
+
+      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+      // Toca o som de pergaminho sempre que uma página vira
+      pageFlip.on('flip', () => {
+        tocarSomPergaminho();
+      });
+    });
+  </script>
+
+</body>
+</html>

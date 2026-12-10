@@ -1,0 +1,17 @@
+{
+  "appId": "pt.rededemorfagem.grimorio",
+  "appName": "Grimório Ancestral",
+  "webDir": "dist",
+  "backgroundColor": "#07050a",
+  "android": {
+    "backgroundColor": "#07050a"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#07050a",
+      "showSpinner": false
+    }
+  }
+}

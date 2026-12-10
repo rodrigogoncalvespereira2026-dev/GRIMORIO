@@ -1,0 +1,500 @@
+/* Base do pergaminho, reutilizada pelas fatias da folha em viragem. */
+:root {
+  --paper-wash:
+    linear-gradient(180deg, rgba(255, 250, 235, 0.2), transparent 16%, transparent 76%, rgba(84, 56, 24, 0.2)),
+    radial-gradient(130% 80% at 20% 2%, rgba(255, 249, 228, 0.22), transparent 58%),
+    radial-gradient(75% 65% at 90% 98%, rgba(108, 72, 30, 0.44), transparent 66%),
+    radial-gradient(45% 35% at 72% 28%, rgba(114, 76, 32, 0.18), transparent 72%),
+    radial-gradient(35% 28% at 8% 82%, rgba(114, 76, 32, 0.16), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(100, 68, 32, 0.05) 0 1px, transparent 1px 4px);
+  --paper-stains:
+    radial-gradient(3.2% 2.4% at 18% 24%, rgba(110, 68, 26, 0.12), transparent 70%),
+    radial-gradient(2.4% 1.6% at 76% 64%, rgba(110, 68, 26, 0.1), transparent 70%),
+    radial-gradient(4.2% 2% at 44% 86%, rgba(110, 68, 26, 0.08), transparent 72%),
+    radial-gradient(1.8% 1.2% at 64% 14%, rgba(110, 68, 26, 0.1), transparent 70%),
+    radial-gradient(3.4% 2.6% at 90% 40%, rgba(110, 68, 26, 0.07), transparent 70%),
+    radial-gradient(26% 18% at 82% 12%, rgba(112, 74, 32, 0.1), transparent 70%),
+    radial-gradient(20% 26% at 10% 88%, rgba(112, 74, 32, 0.1), transparent 72%),
+    linear-gradient(180deg, rgba(255, 252, 240, 0.16), transparent 12%, transparent 88%, rgba(92, 62, 28, 0.14));
+  /* Escurecimento vertical dos bordos, igual na página plana e nas faces da folha. */
+  --paper-edge-v:
+    linear-gradient(
+      180deg,
+      rgba(88, 58, 24, 0.34) 0px,
+      rgba(88, 58, 24, 0.14) 45px,
+      transparent 140px,
+      transparent calc(100% - 140px),
+      rgba(88, 58, 24, 0.14) calc(100% - 45px),
+      rgba(88, 58, 24, 0.34) 100%
+    );
+  /* Bordos horizontais: só a página plana usa gradientes; a folha recebe-os em JS. */
+  --paper-edge:
+    linear-gradient(
+      90deg,
+      rgba(88, 58, 24, 0.34) 0px,
+      rgba(88, 58, 24, 0.14) 45px,
+      transparent 140px,
+      transparent calc(100% - 140px),
+      rgba(88, 58, 24, 0.14) calc(100% - 45px),
+      rgba(88, 58, 24, 0.34) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(88, 58, 24, 0.34) 0px,
+      rgba(88, 58, 24, 0.14) 45px,
+      transparent 140px,
+      transparent calc(100% - 140px),
+      rgba(88, 58, 24, 0.14) calc(100% - 45px),
+      rgba(88, 58, 24, 0.34) 100%
+    );
+}
+
+/* ---------- pergaminho ---------- */
+
+.sheet {
+  /* Distância da moldura ao bordo da folha, igual em todas as páginas. */
+  --page-gutter: clamp(9px, calc(var(--pw) * 0.04), 30px);
+  /* Moldura dourada recuada da borda (ficheiro novo). */
+  --margin-offset: 14px;
+  --border-thick: 24px;
+  --corner-size: 30px;
+  /* Linha interior a tinta, logo dentro da faixa dourada. */
+  --frame-inset: calc(var(--margin-offset) + var(--border-thick) + 6px);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: clamp(18px, calc(var(--pw) * 0.05), 30px);
+  line-height: 1.62;
+  background-color: var(--paper-tone, #cbb083);
+  background-image: var(--paper-edge), var(--paper-wash), var(--noise);
+  background-size: auto, auto, auto, auto, auto, auto, auto, auto, 200px 200px;
+  background-blend-mode: normal, normal, normal, normal, multiply, multiply, multiply, multiply,
+    soft-light;
+  box-shadow:
+    inset 0 0 0 1px rgba(104, 74, 38, 0.28),
+    0 4px 0 -1px rgba(196, 168, 122, 0.55),
+    0 8px 0 -2px rgba(154, 126, 86, 0.42),
+    0 30px 52px -18px rgba(0, 0, 0, 0.82);
+}
+
+/* Ligeiras variações de tom entre folhas, como num volume antigo. */
+.sheet--tone-1 {
+  --paper-tone: #cbb083;
+}
+
+.sheet--tone-2 {
+  --paper-tone: #c8ab7c;
+}
+
+.sheet--tone-3 {
+  --paper-tone: #ceb58a;
+}
+
+.sheet--tone-4 {
+  --paper-tone: #c5a879;
+}
+
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--paper-stains);
+  pointer-events: none;
+}
+
+.sheet--left {
+  border-radius: 5px 0 0 5px;
+}
+
+.sheet--right {
+  border-radius: 0 5px 5px 0;
+}
+
+/* Margem interior reservada para o conteúdo que vier a ser escrito. */
+.page__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(max(var(--page-gutter), var(--frame-inset)) + var(--ph) * 0.055)
+    calc(max(var(--page-gutter), var(--frame-inset)) + var(--pw) * 0.055) calc(max(var(--page-gutter), var(--frame-inset)) + var(--ph) * 0.04);
+  text-align: left;
+}
+
+.page__inner--center {
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--ph) * 0.016);
+  text-align: center;
+}
+
+/* ---------- páginas escritas ---------- */
+
+/* Molduras clássicas meandro douradas (ficheiro "Molduras Duplas e Individuais").
+   Recuadas 14px da borda, 24px de espessura. Em modo aberto a faixa horizontal
+   continua de uma página para a outra até à lombada; em modo único fecha-se
+   dentro de cada folha. */
+.page__band {
+  --band-gold:
+    linear-gradient(
+      180deg,
+      #6b3b0e 0%,
+      #f5cf76 15%,
+      #c98e38 50%,
+      #f5cf76 85%,
+      #452305 100%
+    );
+  --band-h-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='0' y='0' width='24' height='24' fill='%23c98e38'/%3E%3Cline x1='0' y1='2.5' x2='24' y2='2.5' stroke='%232e1503' stroke-width='1.5'/%3E%3Cline x1='0' y1='21.5' x2='24' y2='21.5' stroke='%232e1503' stroke-width='1.5'/%3E%3Cpath d='M 0,18 L 10,18 L 10,7 L 4,7 L 4,13 L 7,13 M 14,6 L 24,6 M 14,6 L 14,17 L 20,17 L 20,11 L 17,11' fill='none' stroke='%23261002' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"),
+    var(--band-gold);
+  --band-v-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='0' y='0' width='24' height='24' fill='%23c98e38'/%3E%3Cline x1='2.5' y1='0' x2='2.5' y2='24' stroke='%232e1503' stroke-width='1.5'/%3E%3Cline x1='21.5' y1='0' x2='21.5' y2='24' stroke='%232e1503' stroke-width='1.5'/%3E%3Cpath d='M 18,0 L 18,10 L 7,10 L 7,4 L 13,4 L 13,7 M 6,14 L 6,24 M 6,14 L 17,14 L 17,20 L 11,20 L 11,17' fill='none' stroke='%23261002' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"),
+    var(--band-gold);
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.page__band--top {
+  top: var(--margin-offset);
+  height: var(--border-thick);
+  background-image: var(--band-h-image);
+  background-repeat: repeat-x;
+  background-size: 24px 24px, auto;
+}
+
+.page__band--bottom {
+  bottom: var(--margin-offset);
+  height: var(--border-thick);
+  background-image: var(--band-h-image);
+  background-repeat: repeat-x;
+  background-size: 24px 24px, auto;
+  transform: scaleY(-1);
+}
+
+/* Modo único: moldura fechada em cada folha. */
+.world.is-single .page__band--top,
+.world.is-single .page__band--bottom {
+  left: var(--margin-offset);
+  right: var(--margin-offset);
+}
+
+/* Modo aberto: a faixa horizontal abraça as duas folhas até à lombada. */
+.world.is-spread .sheet--left .page__band--top,
+.world.is-spread .sheet--left .page__band--bottom {
+  left: var(--margin-offset);
+  right: 0;
+}
+
+.world.is-spread .sheet--right .page__band--top,
+.world.is-spread .sheet--right .page__band--bottom {
+  left: 0;
+  right: var(--margin-offset);
+  /* Continua o desenho da página esquerda sem corte na lombada. */
+  background-position-x: calc((var(--margin-offset) - var(--pw)) * -1), 0;
+}
+
+.page__band--left {
+  top: var(--margin-offset);
+  bottom: var(--margin-offset);
+  left: var(--margin-offset);
+  width: var(--border-thick);
+  background-image: var(--band-v-image);
+  background-repeat: repeat-y;
+  background-size: 24px 24px, auto;
+}
+
+.page__band--right {
+  top: var(--margin-offset);
+  bottom: var(--margin-offset);
+  right: var(--margin-offset);
+  width: var(--border-thick);
+  background-image: var(--band-v-image);
+  background-repeat: repeat-y;
+  background-size: 24px 24px, auto;
+  transform: scaleX(-1);
+}
+
+/* Blocos quadrados dos cantos, recuados com a moldura. */
+.page__corner-block {
+  position: absolute;
+  z-index: 5;
+  width: var(--corner-size);
+  height: var(--corner-size);
+  background:
+    linear-gradient(135deg, #6b3b0e 0%, #f5cf76 18%, #c98e38 50%, #f5cf76 82%, #452305 100%),
+    #c98e38;
+  box-shadow:
+    inset 0 0 0 3px rgba(46, 21, 3, 0.85),
+    inset 0 0 0 6px rgba(245, 207, 118, 0.55),
+    inset 0 0 0 9px rgba(46, 21, 3, 0.75),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+.page__corner-block--tl { top: calc(var(--margin-offset) - 3px); left: calc(var(--margin-offset) - 3px); }
+.page__corner-block--tr { top: calc(var(--margin-offset) - 3px); right: calc(var(--margin-offset) - 3px); }
+.page__corner-block--bl { bottom: calc(var(--margin-offset) - 3px); left: calc(var(--margin-offset) - 3px); }
+.page__corner-block--br { bottom: calc(var(--margin-offset) - 3px); right: calc(var(--margin-offset) - 3px); }
+
+/* Moldura dupla desenhada a tinta, dentro da moldura dourada. */
+.page__frame {
+  position: absolute;
+  inset: var(--frame-inset);
+  z-index: 0;
+  border: 1px solid rgba(92, 42, 22, 0.4);
+  outline: 1px solid rgba(92, 42, 22, 0.2);
+  outline-offset: -5px;
+  pointer-events: none;
+}
+
+/* Textura dentro das faixas meandro: mantém leitura ao virar e sem costuras entre fatias. */
+.page__band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 200px 200px;
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.page__corner {
+  position: absolute;
+  z-index: 1;
+  width: clamp(30px, calc(var(--pw) * 0.14), 58px);
+  height: auto;
+  stroke: #4a1c11;
+  fill: none;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.page__corner--tl {
+  top: calc(var(--frame-inset) - 6px);
+  left: calc(var(--frame-inset) - 6px);
+}
+
+.page__corner--tr {
+  top: calc(var(--frame-inset) - 6px);
+  right: calc(var(--frame-inset) - 6px);
+  transform: scaleX(-1);
+}
+
+.page__corner--bl {
+  bottom: calc(var(--frame-inset) - 6px);
+  left: calc(var(--frame-inset) - 6px);
+  transform: scaleY(-1);
+}
+
+.page__corner--br {
+  bottom: calc(var(--frame-inset) - 6px);
+  right: calc(var(--frame-inset) - 6px);
+  transform: scale(-1, -1);
+}
+
+.page__body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5em;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page__title {
+  margin: 0 0 0.3em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid rgba(92, 25, 22, 0.28);
+  font-family: 'Cinzel Decorative', var(--font-display);
+  font-size: clamp(13px, calc(var(--pw) * 0.052), 26px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #5c1916;
+}
+
+.page__text {
+  margin: 0;
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+.page__text--dropcap::first-letter {
+  float: left;
+  margin: 0.04em 0.09em 0 0;
+  font-family: 'Cinzel Decorative', var(--font-display);
+  font-size: 3.1em;
+  line-height: 0.82;
+  color: #7a1c1c;
+}
+
+.page__sigil {
+  width: clamp(64px, calc(var(--pw) * 0.3), 140px);
+  height: auto;
+  margin: 0.15em auto;
+  stroke: #5c1916;
+  fill: none;
+  opacity: 0.8;
+}
+
+.page__quote {
+  margin: 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.92em;
+  color: #5c1916;
+}
+
+.page__number {
+  margin: 0.5em 0 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.72em;
+  letter-spacing: 0.14em;
+  color: rgba(110, 79, 50, 0.9);
+}
+
+/* ---------- guarda da capa ---------- */
+
+.endpaper {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: rgba(224, 192, 132, 0.72);
+  background-color: #3a1210;
+  background-image:
+    radial-gradient(120% 90% at 28% 16%, rgba(154, 62, 42, 0.34), transparent 62%),
+    radial-gradient(80% 70% at 82% 88%, rgba(18, 4, 5, 0.6), transparent 68%),
+    repeating-linear-gradient(45deg, rgba(214, 171, 98, 0.045) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(214, 171, 98, 0.045) 0 1px, transparent 1px 22px),
+    linear-gradient(150deg, #4b1714, #2c0b0a 70%);
+}
+
+.endpaper__frame {
+  position: absolute;
+  inset: 6%;
+  border: 1px solid rgba(203, 164, 96, 0.22);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.16);
+}
+
+.endpaper__frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(203, 164, 96, 0.1);
+}
+
+.endpaper__plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  padding: 1.6em;
+  text-align: center;
+}
+
+.endpaper__mark {
+  width: clamp(30px, calc(var(--pw) * 0.09), 76px);
+  height: auto;
+  color: #b98e4a;
+  opacity: 0.82;
+  filter: drop-shadow(0 0 10px rgba(214, 166, 86, 0.25));
+}
+
+.endpaper__mark path {
+  fill: currentColor;
+}
+
+.endpaper__label {
+  margin: 0.9em 0 0;
+  font-family: 'Cinzel Decorative', var(--font-display);
+  font-size: 0.86em;
+  letter-spacing: 0.48em;
+  text-indent: 0.48em;
+  text-transform: uppercase;
+  color: #c7a163;
+}
+
+.endpaper__name {
+  margin: 0;
+  font-size: 1.4em;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: rgba(230, 200, 144, 0.82);
+}
+
+.endpaper__note {
+  margin: 0;
+  font-size: 0.9em;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: rgba(220, 190, 140, 0.7);
+}
+
+.endpaper--cover {
+  border-radius: 3px 9px 9px 3px;
+  background: radial-gradient(circle at 45% 45%, #2a120a 0%, #170a05 70%, #0b0503 100%);
+}
+
+.endpaper--cover .endpaper__plate {
+  margin: 40px;
+  height: calc(100% - 80px);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.85),
+    0 0 0 4px rgba(20, 8, 4, 0.7),
+    0 0 0 5px rgba(212, 175, 55, 0.18);
+  gap: 20px;
+}
+
+/* Guarda do miolo: primeira folha visível, à esquerda da página I. */
+.endpaper--sheet {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+}
+
+.endpaper--sheet .endpaper__mark {
+  width: clamp(34px, calc(var(--pw) * 0.12), 92px);
+}
+
+.endpaper--sheet .endpaper__label {
+  font-size: clamp(13px, calc(var(--pw) * 0.045), 24px);
+}
+
+.endpaper--sheet .endpaper__name {
+  font-size: clamp(18px, calc(var(--pw) * 0.055), 34px);
+}
+
+.endpaper--sheet .endpaper__plate {
+  margin: clamp(20px, calc(var(--pw) * 0.08), 40px);
+  height: calc(100% - clamp(40px, calc(var(--pw) * 0.16), 80px));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.85),
+    0 0 0 4px rgba(20, 8, 4, 0.7),
+    0 0 0 5px rgba(212, 175, 55, 0.18);
+  gap: clamp(8px, calc(var(--pw) * 0.03), 20px);
+}

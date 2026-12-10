@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Grimório Arcano</title>
+  <!-- Importação de Fontes Místicas/Medievais do Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- Biblioteca de Física de Dobra -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      /* Ambiente escuro com luz quente no centro (efeito vela) */
+      background: radial-gradient(circle at center, #2c1e16 0%, #0d0907 100%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Contentor do livro com sombra projetada na mesa */
+    #grimorio {
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    }
+
+
+    /* Estilo base das folhas de pergaminho */
+    .page {
+      background-color: #e6d5b8;
+      color: #2b1b12;
+      font-family: 'Cormorant Garamond', serif;
+      padding: 40px 35px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      /* Envelhecimento nas bordas e sombra na lombada */
+      box-shadow: 
+        inset 0 0 50px rgba(92, 60, 28, 0.55),
+        inset 0 0 15px rgba(43, 27, 18, 0.4);
+      border: 1px solid #8c6d46;
+    }
+
+    /* Textura de grão de papel gerada via SVG inline */
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.25;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Moldura interna decorativa nas páginas */
+    .page-border {
+      border: 1px solid rgba(92, 60, 28, 0.4);
+      height: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Capa de Couro Antigo */
+    .page-cover {
+      background: radial-gradient(circle at center, #3b1c14 0%, #1c0b07 100%);
+      color: #d4af37;
+      border: 3px solid #29120c;
+      box-shadow: 
+        inset 0 0 40px rgba(0, 0, 0, 0.9),
+        inset 0 0 10px #d4af37;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cover-frame {
+      border: 2px solid #d4af37;
+      padding: 30px 20px;
+      width: 85%;
+      height: 88%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 28px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      margin: 10px 0;
+    }
+
+    h2 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 20px;
+      color: #5c1916;
+      border-bottom: 1px solid rgba(92, 25, 22, 0.3);
+      padding-bottom: 8px;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.6;
+      text-align: justify;
+      margin: 10px 0;
+    }
+
+    /* Letra Capitular (primeira letra grande estilo medieval) */
+    .dropcap::first-letter {
+      font-family: 'Cinzel Decorative', cursive;
+      float: left;
+      font-size: 52px;
+      line-height: 0.8;
+      padding-right: 10px;
+      padding-top: 4px;
+      color: #7a1c1c;
+    }
+
+    /* Círculo Místico em SVG */
+    .sigil {
+      width: 140px;
+      height: 140px;
+      margin: 10px auto;
+      stroke: #5c1916;
+      fill: none;
+      opacity: 0.85;
+    }
+
+    .cover-sigil {
+      width: 130px;
+      height: 130px;
+      stroke: #d4af37;
+      fill: none;
+      filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.5));
+    }
+
+    .page-number {
+      text-align: center;
+      font-style: italic;
+      font-size: 14px;
+      color: #6e4f32;
+    }
+
+    .hint {
+      color: #a89078;
+      font-family: 'Cormorant Garamond', serif;
+      margin-top: 20px;
+      font-size: 16px;
+      letter-spacing: 1px;
+      opacity: 0.8;
+    }
+
+    /* A biblioteca coloca cada folha em posição absoluta dentro do livro.
+       A regra .page com position: relative ganhava à da biblioteca: as folhas
+       ficavam no fluxo do documento e apareciam por baixo do livro. */
+    .stf__item {
+      position: absolute;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="grimorio">
+    <!-- CAPA RÍGIDA -->
+    <div class="page page-cover" data-density="hard">
+      <div class="cover-frame">
+        <span style="font-size: 12px; letter-spacing: 4px;">ARS ARCANA</span>
+        <h1>Grimório das Sombras</h1>
+        <!-- Pentagrama / Selo Místico SVG -->
+        <svg class="cover-sigil" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" stroke-width="1.5"/>
+          <circle cx="50" cy="50" r="38" stroke-width="0.8" stroke-dasharray="3 2"/>
+          <polygon points="50,8 62,38 94,38 68,57 78,88 50,69 22,88 32,57 6,38 38,38" stroke-width="1.2"/>
+        </svg>
+        <span style="font-size: 13px; font-style: italic;">"O conhecimento exige um preço."</span>
+      </div>
+    </div>
+
+    <!-- PÁGINA 1 -->
+    <div class="page">
+      <div class="page-border">
+        <div>
+          <h2>I. O Despertar</h2>
+          <p class="dropcap">Nas profundezas do silêncio, antes que as primeiras estrelas fossem acesas no firmamento, existia apenas o éter primordial. Aquele que ousa abrir estas páginas deve manter a mente firme e o coração livre de medo.</p>
+          <p>As palavras aqui inscritas não são meras tintas sobre pergaminho; são ecos de vontades antigas que aguardam quem as saiba pronunciar.</p>
+        </div>
+        <div class="page-number">— I —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 2 -->
+    <div class="page">
+      <div class="page-border">
+        <div>
+          <h2>II. Selo da Proteção</h2>
+          <p>Trace este símbolo com cinzas de carvalho antes de iniciar qualquer invocação noturna:</p>
+          <svg class="sigil" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="44" stroke-width="1.5"/>
+            <polygon points="50,10 85,72 15,72" stroke-width="1.2"/>
+            <polygon points="50,90 85,28 15,28" stroke-width="1.2"/>
+            <circle cx="50" cy="50" r="14" stroke-width="1"/>
+          </svg>
+          <p style="font-style: italic; text-align: center; font-size: 16px;">"Lux in tenebris lucet, et tenebrae eam non comprehenderunt."</p>
+        </div>
+        <div class="page-number">— II —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 3 -->
+    <div class="page">
+      <div class="page-border">
+        <div>
+          <h2>III. Elixires & Ervas</h2>
+          <p class="dropcap">Colhida sob a lua minguante, a raiz de mandrágora deve ser macerada em água da chuva recolhida em recipiente de prata.</p>
+          <p>Adicione três gotas de orvalho da aurora para estabilizar a essência. Nunca permita que a luz direta do sol toque o frasco antes do solstício.</p>
+        </div>
+        <div class="page-number">— III —</div>
+      </div>
+    </div>
+
+    <!-- PÁGINA 4 -->
+    <div class="page">
+      <div class="page-border">
+        <div>
+          <h2>IV. A Visão Etérea</h2>
+          <p class="dropcap">Quando o véu entre os mundos se torna ténue, o espelho de obsidiana revela aquilo que os olhos mortais ignoram.</p>
+          <p>Acenda uma única vela de cera de abelha à esquerda do espelho e fixe o olhar no centro escuro sem pestanejar.</p>
+        </div>
+        <div class="page-number">— IV —</div>
+      </div>
+    </div>
+
+    <!-- CONTRACAPA RÍGIDA -->
+    <div class="page page-cover" data-density="hard">
+      <div class="cover-frame" style="justify-content: center;">
+        <svg class="cover-sigil" viewBox="0 0 100 100" style="width: 80px; height: 80px;">
+          <circle cx="50" cy="50" r="40" stroke-width="1.5"/>
+          <path d="M50 10 L50 90 M10 50 L90 50" stroke-width="1"/>
+        </svg>
+        <p style="text-align: center; font-size: 14px; margin-top: 20px;">Feche o tomo ao terminar.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">Arraste os cantos das páginas para folhear o grimório</div>
+
+  <script>
+    // Sintetizador de som de papel a virar (Web Audio API - sem ficheiros externos)
+    // Um único AudioContext é reutilizado. Criar um novo a cada página
+    // esgota o limite do browser (cerca de 6) e o som deixa de tocar.
+    let audioCtx = null;
+
+    function tocarSomPergaminho() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      if (!audioCtx) audioCtx = new AudioContext();
+      const ctx = audioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.35); // 350ms de duração
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // Gera ruído branco suave
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      // Filtro passa-banda para soar a papel grosso/pergaminho
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(800, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.35);
+      filter.Q.value = 1.2;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const pageFlip = new St.PageFlip(document.getElementById('grimorio'), {
+        width: 380,
+        height: 520,
+        showCover: true,
+        maxShadowOpacity: 0.75, // Sombras mais densas para ambiente místico
+        drawShadow: true,
+        flippingTime: 1100,     // Movimento mais pesado e solene
+        useMouseEvents: true,
+        mobileScrollSupport: false,
+        usePortrait: false,     // Mantém o livro aberto em duas páginas
+        startZIndex: 0,
+        autoSize: true
+      });
+
+      // Carrega todas as divs com a classe .page
+      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+      // Som de pergaminho em cada página virada
+      pageFlip.on('flip', tocarSomPergaminho);
+    });
+  </script>
+
+</body>
+</html>

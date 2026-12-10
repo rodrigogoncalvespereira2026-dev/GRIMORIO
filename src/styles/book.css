@@ -1,0 +1,741 @@
+.book {
+  position: relative;
+  width: var(--book-w);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  transform: translateX(var(--closed-shift)) rotateX(4deg) rotateZ(-1.2deg) rotateY(-4deg)
+    scale(0.955);
+  transition: transform 1150ms cubic-bezier(0.2, 0.72, 0.22, 1);
+  will-change: transform;
+}
+
+.book[data-state='opening'],
+.book[data-state='open'] {
+  transform: translateX(0) rotateX(1.5deg) rotateZ(0deg) rotateY(0deg) scale(1);
+}
+
+.book[data-state='closed'] {
+  cursor: pointer;
+}
+
+.book__block {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--cover-left) + 6px);
+  width: calc(var(--pw) - 13px);
+  height: calc(100% - 13px);
+  z-index: 0;
+  border-radius: 2px 7px 7px 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    #dcc8a1 0 1px,
+    #b99b70 1px 2px,
+    #cdb68d 2px 3px
+  );
+  box-shadow:
+    1px 0 0 rgba(255, 245, 220, 0.22) inset,
+    8px 9px 0 0 #b99b70,
+    9px 10px 0 0 #d8c39c,
+    18px 20px 32px rgba(0, 0, 0, 0.55);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+.book[data-state='opening'] .book__block,
+.book[data-state='open'] .book__block,
+.book[data-state='closing'] .book__block {
+  opacity: 0;
+}
+
+.book__pages {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 900ms ease 560ms;
+}
+
+.book[data-state='opening'] .book__pages,
+.book[data-state='open'] .book__pages {
+  opacity: 1;
+}
+
+.book[data-state='closing'] .book__pages {
+  opacity: 0;
+  transition: opacity 320ms ease 0ms;
+}
+
+/* Área das folhas: a biblioteca page-flip mede este bloco. */
+.flip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A biblioteca põe cada folha em posição absoluta. Sem esta regra, a folha
+   com position: relative fica no fluxo e aparece por baixo do livro. */
+.stf__item {
+  position: absolute;
+}
+
+/* ---------- capa ---------- */
+
+.cover {
+  position: absolute;
+  top: 0;
+  left: var(--cover-left);
+  width: var(--pw);
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transform: translateZ(12px) rotateY(0deg);
+  transition: transform 1500ms cubic-bezier(0.22, 0.68, 0.18, 1) 220ms;
+  will-change: transform;
+}
+
+.book[data-state='opening'] .cover,
+.book[data-state='open'] .cover {
+  --cover-z: -18px;
+  transform: translateZ(var(--cover-z)) rotateY(-180deg);
+}
+
+/* Verso da capa (contra capa): visível à esquerda, separado da primeira página.
+   Desloca-se para a esquerda para não ficar por baixo da guarda. */
+.book[data-state='opening'] .cover__face--back,
+.book[data-state='open'] .cover__face--back {
+  transform: rotateY(180deg) translateZ(10px);
+}
+
+/* Estilo da contra capa (do ficheiro grimorio-couro.html): fundo escuro com placa ex libris. */
+.cover__face--back {
+  background: radial-gradient(circle at 45% 45%, #2a120a 0%, #170a05 70%, #0b0503 100%);
+}
+
+.cover__face--back .endpaper--cover {
+  background: transparent;
+}
+
+/* Vinco da lombada no lado direito (contra capa). */
+.cover__face--back .cover__crease {
+  left: auto;
+  right: 22px;
+  transform: scaleX(-1);
+}
+
+.cover__face--back .endpaper--cover {
+  inset: 0;
+}
+
+.book[data-state='closing'] .cover {
+  transition: transform 1250ms cubic-bezier(0.4, 0.1, 0.3, 1) 0ms;
+}
+
+.cover__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 3px 9px 9px 3px;
+}
+
+.cover__face--front {
+  transform: translateZ(4px);
+  background:
+    radial-gradient(140% 100% at 22% 4%, rgba(255, 168, 96, 0.16), transparent 52%),
+    radial-gradient(90% 70% at 84% 98%, rgba(0, 0, 0, 0.62), transparent 62%),
+    radial-gradient(60% 40% at 60% 28%, rgba(158, 68, 44, 0.32), transparent 70%),
+    linear-gradient(148deg, #6f2b1e 0%, #572015 32%, #41140e 64%, #2a0b08 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(22, 7, 5, 0.9),
+    inset 0 0 45px rgba(0, 0, 0, 0.95),
+    inset 2px 2px 6px rgba(255, 190, 130, 0.15),
+    inset -4px -4px 10px rgba(0, 0, 0, 0.8),
+    inset 0 0 80px rgba(0, 0, 0, 0.55),
+    inset 3px 0 0 rgba(255, 190, 120, 0.05),
+    0 34px 64px -18px rgba(0, 0, 0, 0.78);
+}
+
+.cover__face--back {
+  transform: rotateY(180deg) translateZ(4px);
+  background: #2a0b09;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.8),
+    0 34px 64px -18px rgba(0, 0, 0, 0.78);
+}
+
+.cover__leather {
+  position: absolute;
+  inset: 0;
+  background-image:
+    var(--leather),
+    var(--noise-fine),
+    var(--noise);
+  background-size: 200px 200px, 320px 320px, 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.cover__grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 140px 140px;
+  opacity: 0.14;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.cover__border {
+  position: absolute;
+  inset: 7.2%;
+  z-index: 2;
+  border: 1px solid rgba(216, 174, 103, 0.34);
+  border-radius: 1px;
+  box-shadow:
+    inset 0 0 0 5px rgba(18, 5, 4, 0.16),
+    0 0 0 1px rgba(18, 5, 4, 0.3),
+    0 0 22px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.cover__border::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(216, 174, 103, 0.3);
+}
+
+/* Vinco vertical junto à lombada, dos ficheiros de couro. */
+.cover__crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 22px;
+  z-index: 3;
+  width: 8px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(255, 200, 150, 0.12) 50%, rgba(0, 0, 0, 0.85) 100%);
+  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Filigrana dourada nos cantos interiores da moldura da capa. */
+.cover__filigree {
+  position: absolute;
+  z-index: 3;
+  width: 15%;
+  height: auto;
+  stroke: #d4af37;
+  fill: none;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.cover__filigree--tl { top: 8%; left: 8%; }
+.cover__filigree--tr { top: 8%; right: 8%; transform: scaleX(-1); }
+.cover__filigree--bl { bottom: 8%; left: 8%; transform: scaleY(-1); }
+.cover__filigree--br { bottom: 8%; right: 8%; transform: scale(-1, -1); }
+
+/* ---------- lombada ---------- */
+
+.spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 7.6%;
+  border-radius: 3px 0 0 3px;
+  background:
+    linear-gradient(
+      90deg,
+      #170504 0%,
+      #34100c 18%,
+      #63281c 42%,
+      #7d3a29 55%,
+      #4a1711 78%,
+      #240805 100%
+    );
+  box-shadow:
+    inset -10px 0 20px rgba(0, 0, 0, 0.45),
+    inset 2px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+.spine__hinge {
+  position: absolute;
+  top: 0;
+  right: -7px;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.spine__band {
+  position: absolute;
+  left: 0;
+  right: -2px;
+  height: clamp(8px, 0.95vh, 13px);
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    #f7e6b4 0%,
+    #d2a75c 32%,
+    #8a6225 54%,
+    #4c320f 74%,
+    #2a1a06 100%
+  );
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 248, 220, 0.5);
+}
+
+.spine__band--1 {
+  top: 11%;
+}
+
+.spine__band--2 {
+  top: 32%;
+}
+
+.spine__band--3 {
+  top: 66%;
+}
+
+.spine__band--4 {
+  top: 87%;
+}
+
+/* ---------- cantoneiras ---------- */
+
+.corner-plate {
+  position: absolute;
+  z-index: 4;
+  width: 21%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.62));
+  pointer-events: none;
+}
+
+.corner-plate--tl {
+  top: 1.6%;
+  left: 1.6%;
+}
+
+.corner-plate--tr {
+  top: 1.6%;
+  right: 1.6%;
+  transform: rotate(90deg);
+}
+
+.corner-plate--br {
+  right: 1.6%;
+  bottom: 1.6%;
+  transform: rotate(180deg);
+}
+
+.corner-plate--bl {
+  bottom: 1.6%;
+  left: 1.6%;
+  transform: rotate(270deg);
+}
+
+/* ---------- emblema ---------- */
+
+.emblem {
+  position: absolute;
+  top: 41.5%;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  width: 59%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  place-items: center;
+}
+
+.emblem__aura {
+  position: absolute;
+  inset: -16%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 208, 126, 0.26),
+    rgba(255, 178, 80, 0.07) 44%,
+    transparent 68%
+  );
+  filter: blur(10px);
+  animation: emblemPulse 7s ease-in-out infinite;
+}
+
+.emblem::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #5c2118, #2b0b08 72%);
+  box-shadow:
+    inset 0 0 22px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(216, 174, 103, 0.24),
+    0 0 30px rgba(0, 0, 0, 0.35);
+}
+
+.emblem__ring {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+.ring {
+  fill: none;
+  stroke: url(#gold-foil);
+}
+
+.ring--outer {
+  stroke-width: 1.6;
+  opacity: 0.95;
+}
+
+.ring--ticks {
+  stroke-width: 5;
+  stroke-dasharray: 0.6 7;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.ring--inner {
+  stroke-width: 0.7;
+  opacity: 0.55;
+}
+
+.ring__marks path {
+  fill: url(#gold-foil);
+  opacity: 0.9;
+}
+
+.emblem__bolt {
+  position: relative;
+  z-index: 3;
+  width: 37%;
+  height: 37%;
+  filter: drop-shadow(0 0 14px rgba(255, 205, 120, 0.45))
+    drop-shadow(0 2px 1px rgba(0, 0, 0, 0.65));
+}
+
+.emblem__bolt path {
+  fill: url(#gold-foil);
+  stroke: #57390f;
+  stroke-width: 0.18;
+}
+
+@keyframes emblemPulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+/* ---------- conteúdo da capa ---------- */
+
+.cover__content {
+  position: absolute;
+  z-index: 3;
+  top: 7.2%;
+  left: calc(7.2% + 14px);
+  right: 7.2%;
+  bottom: 7.2%;
+  border: 2px solid rgba(212, 175, 55, 0.65);
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.8),
+    0 0 0 4px rgba(20, 8, 4, 0.7),
+    0 0 0 5px rgba(212, 175, 55, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(12px, calc(var(--pw) * 0.06), 35px) clamp(8px, calc(var(--pw) * 0.04), 20px);
+  box-sizing: border-box;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cover__eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(8px, calc(var(--pw) * 0.022), 11px);
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-transform: uppercase;
+  color: rgba(233, 199, 136, 0.72);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.cover__title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(16px, calc(var(--pw) * 0.06), 34px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fbeec5 0%, #e0bd7d 42%, #a3772f 76%, #7d551d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(212, 175, 55, 0.3));
+}
+
+.cover__sigil {
+  width: clamp(40px, calc(var(--pw) * 0.22), 90px);
+  height: auto;
+  stroke: #e5c158;
+  fill: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.9));
+}
+
+.cover__sigil circle,
+.cover__sigil polygon,
+.cover__sigil path {
+  stroke: #e5c158;
+  fill: none;
+}
+
+.cover__quote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(9px, calc(var(--pw) * 0.028), 14px);
+  color: rgba(233, 199, 136, 0.85);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.cover__sub {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(8px, calc(var(--pw) * 0.02), 13px);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(233, 199, 136, 0.6);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.cover__sub {
+  position: absolute;
+  top: 84%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(9px, calc(var(--pw) * 0.022), 17px);
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-transform: uppercase;
+  color: rgba(233, 199, 136, 0.72);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.cover__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    circle at var(--sheen-x, 30%) var(--sheen-y, 18%),
+    rgba(255, 226, 164, 0.16),
+    transparent 44%
+  );
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+
+/* ---------- folha em viragem ---------- */
+
+/* A folha é uma só peça: uma camada leve e sem costuras entre fatias. */
+.leaf-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  left: var(--pw);
+  width: var(--pw);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.world.is-single .leaf {
+  left: 0;
+}
+
+.leaf--next {
+  animation: leafNext var(--turn-ms, 900ms) cubic-bezier(0.3, 0.04, 0.24, 1) forwards;
+}
+
+.leaf--prev {
+  animation: leafPrev var(--turn-ms, 900ms) cubic-bezier(0.3, 0.04, 0.24, 1) forwards;
+}
+
+@keyframes leafNext {
+  from {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(-86deg) translateZ(26px);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes leafPrev {
+  from {
+    transform: rotateY(-180deg);
+  }
+  50% {
+    transform: rotateY(-94deg) translateZ(26px);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+
+/* Os seletores levam .leaf à frente para vencerem as regras de .sheet. */
+.leaf > .leaf__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 5px 5px 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(104, 74, 38, 0.22);
+}
+
+.world.is-single .leaf > .leaf__face {
+  border-radius: 0;
+}
+
+.leaf > .leaf__face--back {
+  transform: rotateY(180deg);
+  border-radius: 5px 0 0 5px;
+}
+
+/* A luz da viragem só muda na opacidade: o telefone anima sem esforço. */
+.leaf__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    rgba(32, 17, 7, 0.72) 0%,
+    rgba(32, 17, 7, 0.34) 24%,
+    rgba(32, 17, 7, 0.05) 58%,
+    rgba(32, 17, 7, 0.22) 100%
+  );
+  opacity: 0;
+  animation: leafShade var(--turn-ms, 900ms) ease-in-out forwards;
+  pointer-events: none;
+}
+
+.leaf__face--back .leaf__shade {
+  background: linear-gradient(
+    270deg,
+    rgba(32, 17, 7, 0.72) 0%,
+    rgba(32, 17, 7, 0.34) 24%,
+    rgba(32, 17, 7, 0.05) 58%,
+    rgba(32, 17, 7, 0.22) 100%
+  );
+}
+
+@keyframes leafShade {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- clarão de abertura ---------- */
+
+.book__flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 8;
+  width: 45%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(0.4);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 235, 178, 0.9),
+    rgba(255, 198, 104, 0.36) 34%,
+    transparent 68%
+  );
+  filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.book[data-state='opening'] .book__flash {
+  animation: openFlash 1900ms ease-out 420ms both;
+}
+
+.world.is-single .sheet,
+.world.is-single .cover__face {
+  border-radius: 0;
+}
+
+.world.is-single .sheet {
+  box-shadow: inset 0 0 0 1px rgba(104, 74, 38, 0.26);
+}
+
+@keyframes openFlash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  38% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+}
+
